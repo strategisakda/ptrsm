@@ -210,6 +210,37 @@ body.editing [data-ed]:focus{outline:2px solid #0fb58b;background:rgba(15,181,13
 @media(max-width:560px){.tiles{grid-template-columns:1fr}.list{grid-template-columns:1fr}footer{margin:70px 8px 8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 
+/* ===== hero: ยกระดับ ===== */
+.panel{background:
+  radial-gradient(640px 420px at 92% 18%,rgba(37,89,232,.26),transparent 62%),
+  radial-gradient(520px 380px at 70% 105%,rgba(15,181,139,.22),transparent 62%),
+  radial-gradient(460px 320px at -4% 8%,rgba(242,164,58,.16),transparent 60%),
+  linear-gradient(135deg,#e6efff,#f4f8ff 52%,#e8f8f2);
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 30px 80px rgba(37,89,232,.14),inset 0 1px 0 #fff}
+.panel::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(10,31,92,.13) 1.2px,transparent 1.4px);background-size:26px 26px;-webkit-mask-image:linear-gradient(100deg,#000,transparent 55%);mask-image:linear-gradient(100deg,#000,transparent 55%);opacity:.55}
+.panel .grid{position:relative;padding:76px 64px 118px}
+.tag{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(37,89,232,.10);font-weight:500}
+.hero h1{font-weight:700;letter-spacing:-.03em}
+.hero h1 em{position:relative;display:inline-block}
+.hero h1 em::after{content:"";position:absolute;left:2%;right:6%;bottom:-6px;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--blue),var(--teal));opacity:.28;transform:skewX(-14deg)}
+.hero .lead{color:var(--ink2);font-weight:400}
+.btn.p{background:linear-gradient(135deg,#0a1f5c,#2559e8);box-shadow:0 14px 30px rgba(37,89,232,.38),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.p:hover{background:linear-gradient(135deg,#0d2a7a,#3b6bf0);box-shadow:0 18px 38px rgba(37,89,232,.46)}
+.btn.s{background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 8px 22px rgba(12,26,61,.07)}
+.art::before{width:92%;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.55) 45%,transparent 72%);bottom:-2%}
+.art::after{content:"";position:absolute;width:86%;aspect-ratio:1;border-radius:50%;border:1.5px dashed rgba(37,89,232,.22);bottom:0;animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.art img{filter:drop-shadow(0 30px 34px rgba(10,31,92,.22))}
+.chip{background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);box-shadow:0 14px 34px rgba(12,26,61,.12);padding:9px 18px 9px 10px;font-weight:500;color:var(--navy)}
+.chip svg{width:30px;height:30px;padding:6px;border-radius:10px;background:rgba(37,89,232,.12);font-size:18px}
+.chip.b svg{background:rgba(15,181,139,.14)}.chip.c svg{background:rgba(242,164,58,.18)}
+.stats{position:absolute;left:64px;right:64px;bottom:32px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.stats>div{display:flex;align-items:center;gap:14px;padding:14px 20px;border-radius:20px;background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.95);box-shadow:0 10px 28px rgba(12,26,61,.07)}
+.stats b{font:700 30px/1 var(--fd);color:var(--navy);min-width:34px}
+.stats span{font-size:14.5px;color:var(--ink2);line-height:1.35}
+.stats>div:nth-child(1) b{color:var(--blue)}.stats>div:nth-child(2) b{color:var(--teal)}.stats>div:nth-child(3) b{color:#e08a1e}
+@media(max-width:900px){.stats{display:none}.art::after{display:none}.panel .grid{padding:36px 24px 40px}.panel::before{opacity:.35}}
+
 /* ===== มือถือ: สไตล์แอป ===== */
 .tabbar{display:none}
 @media(max-width:700px){
@@ -330,6 +361,11 @@ body.editing [data-ed]:focus{outline:2px solid #0fb58b;background:rgba(15,181,13
       <div class="chip a"><svg class="i"><use href="#i-chart"/></svg><span>รายงาน</span></div>
       <div class="chip b"><svg class="i"><use href="#i-target"/></svg><span>ติดตาม</span></div>
       <div class="chip c"><svg class="i"><use href="#i-check"/></svg><span>ประเมินผล</span></div>
+    </div>
+    <div class="stats">
+      <div><b id="stSys">12</b><span>ระบบงานที่เชื่อมไว้<br>ในที่เดียว</span></div>
+      <div><b id="stCat">4</b><span>หมวดงาน<br>ค้นหาได้ง่าย</span></div>
+      <div><b>24/7</b><span>เข้าใช้งานได้<br>ทุกที่ ทุกอุปกรณ์</span></div>
     </div>
   </div></div></div>
 </section>
@@ -523,7 +559,9 @@ function setLive(){
   rings();
 }
 fetch(DISB_API).then(r=>r.json()).then(d=>{if(d&&typeof d.payRate==='number'&&typeof d.spendRate==='number'){live=d;setLive()}}).catch(()=>{});
-const _ac=applyContent;applyContent=function(c){_ac(c);glue();setLive();rings()};
+const stats=()=>{const a=$('stSys'),b=$('stCat');if(a)a.textContent=systems.length;if(b)b.textContent=new Set(systems.map(s=>s.cat)).size};
+stats();
+const _ac=applyContent;applyContent=function(c){_ac(c);glue();setLive();rings();stats()};
 if(ONLINE)run('getContent').then(c=>applyContent(c)).catch(()=>{});
 let ADMIN_PIN='',editing=false;
 const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)};
