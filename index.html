@@ -48,6 +48,14 @@ nav a.cta:hover{background:var(--blue)}
 .panel .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center;padding:72px 64px 64px}
 .tag{display:inline-flex;align-items:center;gap:10px;font-size:14.5px;color:var(--blue);background:#fff;padding:7px 16px;border-radius:999px;border:1px solid #d9e4fb;margin-bottom:24px}
 .tag i{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(15,181,139,.2)}
+.kpi{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;margin:0 0 26px;padding:30px 40px;border-radius:28px;background:linear-gradient(135deg,#0a1f5c,#1b4fa8);color:#fff;box-shadow:0 22px 50px rgba(10,31,92,.22)}
+.kt{display:flex;flex-direction:column;gap:6px;min-width:220px;flex:1}.kt .kh{font-size:clamp(22px,2.6vw,30px);font-weight:500;line-height:1.3}.kt .kd{font-size:14px;color:#b9c8ee}
+.rings{display:flex;gap:34px;flex-wrap:wrap;justify-content:center}.rg{display:flex;flex-direction:column;align-items:center;gap:12px}
+.ring{position:relative;width:150px;height:150px}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11}.ring .bg{stroke:rgba(255,255,255,.2)}.ring .fg{stroke:#f2c94c;stroke-linecap:round;transition:stroke-dasharray 1.2s cubic-bezier(.2,.7,.2,1)}
+.ring .kv{position:absolute;inset:14px;border-radius:50%;background:#0c2a6b;display:grid;place-items:center;font-size:26px;font-weight:700}
+.rg .kl{font-size:15px;color:#d6e0f7}
+@media(max-width:600px){.kpi{padding:24px 20px;justify-content:center;text-align:center}.kt{align-items:center}.rings{gap:20px}.ring{width:128px;height:128px}.ring .kv{font-size:22px}}
 .hero h1 .h1t{white-space:nowrap}
 @media(max-width:900px){.hero h1{font-size:clamp(28px,8.2vw,64px)!important}}
 .hero h1{font-size:clamp(30px,4.3vw,64px);line-height:1.13;font-weight:500;letter-spacing:-.025em;color:var(--navy)}
@@ -283,6 +291,13 @@ body.editing [data-ed]:focus{outline:2px solid #0fb58b;background:rgba(15,181,13
 <section id="systems">
   <div class="wrap">
     <div class="sh rv"><div><small>All systems</small><h2>ระบบงานทั้งหมด</h2></div><p>เลือกตามหมวดงาน หรือค้นหาจากชื่อระบบ</p></div>
+    <div class="kpi rv">
+      <div class="kt"><b class="kh">ผลการเบิกจ่ายงบประมาณ</b><span class="kd">ข้อมูล ณ วันที่ — (แก้ไขได้ในโหมดผู้ดูแลระบบ)</span></div>
+      <div class="rings">
+        <div class="rg"><div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0 100"/></svg><span class="kv">14.52%</span></div><span class="kl">ร้อยละการเบิกจ่าย</span></div>
+        <div class="rg"><div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0 100"/></svg><span class="kv">15.10%</span></div><span class="kl">ร้อยละการใช้จ่าย</span></div>
+      </div>
+    </div>
     <div class="tools">
       <div class="seg" id="seg"></div>
       <label class="srch"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="ค้นหาระบบ…" aria-label="ค้นหาระบบ"></label>
@@ -406,7 +421,7 @@ const run=(fn,...a)=>GAS?new Promise((res,rej)=>google.script.run.withSuccessHan
   !ONLINE?Promise.reject(new Error('ใช้ได้เมื่อเปิดผ่านเว็บ'))
   :(fn==='getContent'?fetch(API_BASE+'?api=content').then(r=>r.json())
    :fetch(API_BASE,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a})}).then(r=>r.json()));
-const TXT_SEL=['.brand b','.brand small','nav a','.tag span','.h1t','.hero .en','.hero .lead','.btn.p span','.btn.s','.chip span','.sh small','.sh h2','.sh p:not(#todayLbl)','.msg h3','.msg blockquote','.who b','.who span','.calw .cb b','.cg b','.cg span','.fb b','.fbd','.cp','.soc a'];
+const TXT_SEL=['.brand b','.brand small','nav a','.tag span','.h1t','.hero .en','.hero .lead','.btn.p span','.btn.s','.chip span','.sh small','.sh h2','.sh p:not(#todayLbl)','.msg h3','.msg blockquote','.who b','.who span','.calw .cb b','.cg b','.cg span','.fb b','.fbd','.cp','.soc a','.kh','.kd','.kv','.kl'];
 const HREF_SEL=['nav a','.btn.p','.btn.s','.calw .cb a','.cg a','.soc a'];
 const ICONS={chart:'กราฟ/รายงาน',search:'ค้นหา/ตรวจ',cal:'ปฏิทิน',wallet:'งบประมาณ',check:'ประเมิน',target:'เป้าหมาย',spark:'ดาว/AI',file:'เอกสาร',bot:'หุ่นยนต์ AI',book:'หนังสือ/คู่มือ',build:'อาคาร',women:'กลุ่มคน',globe:'เว็บไซต์',chat:'แชท'};
 const COLORS={'#2559e8':'น้ำเงิน','#0fa07a':'เขียว','#e08a1e':'ส้ม','#7a4ee0':'ม่วง','#d43d73':'ชมพู','#0ea5c6':'ฟ้า'};
@@ -422,8 +437,10 @@ function applyContent(c){
   renderTiles();render();
 }
 const glue=()=>editEls.forEach(([k,el])=>{if(el.children.length)return;const t=el.textContent;if(/พัฒนา⁠?ชุมชน/.test(t))el.textContent=t.replace(/พัฒนา⁠?ชุมชน/g,'พัฒนา⁠ชุมชน')});
-glue();
-const _ac=applyContent;applyContent=function(c){_ac(c);glue()};
+const rings=()=>document.querySelectorAll('.ring').forEach(r=>{const v=Math.max(0,Math.min(100,parseFloat(r.querySelector('.kv').textContent)||0));r.querySelector('.fg').setAttribute('stroke-dasharray',v+' 100')});
+document.querySelectorAll('.kv').forEach(e=>e.addEventListener('input',rings));
+glue();setTimeout(rings,150);
+const _ac=applyContent;applyContent=function(c){_ac(c);glue();rings()};
 if(ONLINE)run('getContent').then(c=>applyContent(c)).catch(()=>{});
 let ADMIN_PIN='',editing=false;
 const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)};
