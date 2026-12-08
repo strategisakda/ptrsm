@@ -209,6 +209,65 @@ body.editing [data-ed]:focus{outline:2px solid #0fb58b;background:rgba(15,181,13
 }
 @media(max-width:560px){.tiles{grid-template-columns:1fr}.list{grid-template-columns:1fr}footer{margin:70px 8px 8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+/* ===== มือถือ: สไตล์แอป ===== */
+.tabbar{display:none}
+@media(max-width:700px){
+  body{font-size:16px;padding-bottom:calc(86px + env(safe-area-inset-bottom));background:#eef2fb;-webkit-tap-highlight-color:transparent}
+  html{scroll-padding-top:70px}
+  .wrap{padding:0 16px}
+  header{background:rgba(255,255,255,.9)}
+  header .wrap{height:58px}
+  .brand img{width:34px;height:34px}.brand b{font-size:17px}
+  .burger,nav{display:none!important}
+  section{padding:30px 0 0}
+  .sh{margin-bottom:16px;align-items:flex-end}.sh h2{font-size:25px}.sh small{font-size:11.5px}.sh p{display:none}
+  /* hero */
+  .hero{padding:14px 0 0}
+  .panel{border-radius:30px}.panel .grid{padding:22px 20px 26px;gap:2px;text-align:center}
+  .art img{width:min(200px,56%)}.art::before{width:70%}
+  .tag{margin:0 auto 14px;font-size:13px;padding:6px 13px}
+  .hero .en{font-size:10.5px;letter-spacing:.14em;margin-top:10px}
+  .hero .lead{font-size:15.5px;margin:14px auto 20px}
+  .btns{flex-direction:column;gap:10px}.btn{justify-content:center;padding:14px 22px;width:100%;font-size:16px}
+  /* tiles */
+  .tile{width:244px;min-height:208px;padding:22px;border-radius:26px}.tile:active{transform:scale(.97)}
+  .track{gap:14px}
+  /* message */
+  .msg{border-radius:28px}.msg .ph{aspect-ratio:1/.8}.msg .tx{padding:24px 22px 26px}
+  .msg blockquote{font-size:16.5px;line-height:1.85}.qm{font-size:64px;height:28px}
+  /* kpi */
+  .kpi{border-radius:26px;padding:22px 16px;gap:16px;margin-bottom:18px}
+  .rings{width:100%;justify-content:space-around;gap:8px}.ring{width:120px;height:120px}.ring .kv{font-size:21px}
+  /* systems */
+  .tools{flex-direction:column;align-items:stretch;gap:12px;margin-bottom:16px}
+  .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:transparent;padding:0;gap:8px;margin:0 -16px;padding:0 16px}
+  .seg::-webkit-scrollbar{display:none}
+  .tools,.tools>*{min-width:0;max-width:100%}.seg{max-width:calc(100% + 32px)}
+  #systems{overflow-x:clip}
+  .seg button{flex:none;background:#fff;box-shadow:var(--sh);padding:9px 18px;font-size:15px}
+  .seg button.on{background:var(--navy);color:#fff}
+  .srch{min-width:0}.srch input{padding:14px 18px 14px 46px;box-shadow:var(--sh);border-color:transparent}
+  .list{gap:10px}.row{padding:14px 16px;border-radius:20px;gap:14px}.row:active{transform:scale(.98)}
+  .row .ic{width:48px;height:48px;border-radius:15px}.row h3{font-size:17px}
+  /* calendar */
+  .calw{border-radius:28px}.calw .cb{padding:14px 18px}
+  .tt thead{display:none}.tt,.tt tbody{display:block}
+  .tt tr{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;padding:14px 18px;border-top:1px solid var(--line)}
+  .tt td{display:block!important;padding:0;border:0}
+  .tt td:nth-child(1){grid-row:1/3;font-weight:500;color:var(--blue);white-space:nowrap}
+  .tt td:nth-child(5){grid-column:2}
+  .tt td[colspan]{grid-column:1/3;text-align:center;padding:24px 0}
+  /* contact + footer */
+  .cg{gap:10px}.cg a{padding:18px;border-radius:22px}.cg a:active{transform:scale(.98)}
+  footer{margin:40px 10px 10px;border-radius:30px}footer .wrap{flex-direction:column;align-items:flex-start;text-align:left}
+  .tb{bottom:calc(92px + env(safe-area-inset-bottom))}
+  /* แถบเมนูล่าง */
+  .tabbar{display:flex;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:70;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:26px;box-shadow:0 10px 36px rgba(10,31,92,.22);padding:7px;gap:4px}
+  .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 7px;border-radius:19px;font-size:11.5px;color:var(--muted);font-weight:500;transition:.2s}
+  .tabbar svg{font-size:22px}
+  .tabbar a.on{background:var(--navy);color:#fff}
+}
 </style>
 </head>
 <body>
@@ -244,6 +303,14 @@ body.editing [data-ed]:focus{outline:2px solid #0fb58b;background:rgba(15,181,13
   </nav>
   <button class="burger" id="burger" aria-label="เมนู">☰</button>
 </div></header>
+
+<div class="tabbar" id="tabbar" role="navigation" aria-label="เมนูหลัก">
+  <a href="#top" data-t="top" class="on"><svg class="i"><use href="#i-build"/></svg><span>หน้าแรก</span></a>
+  <a href="#quick" data-t="quick"><svg class="i"><use href="#i-spark"/></svg><span>ที่ใช้บ่อย</span></a>
+  <a href="#systems" data-t="systems"><svg class="i"><use href="#i-chart"/></svg><span>ระบบ</span></a>
+  <a href="#calendar" data-t="calendar"><svg class="i"><use href="#i-cal"/></svg><span>วันนี้</span></a>
+  <a href="#contact" data-t="contact"><svg class="i"><use href="#i-chat"/></svg><span>ติดต่อ</span></a>
+</div>
 
 <main id="top">
 <section class="hero">
@@ -440,6 +507,10 @@ const glue=()=>editEls.forEach(([k,el])=>{if(el.children.length)return;const t=e
 const rings=()=>document.querySelectorAll('.ring').forEach(r=>{const v=Math.max(0,Math.min(100,parseFloat(r.querySelector('.kv').textContent)||0));r.querySelector('.fg').setAttribute('stroke-dasharray',v+' 100')});
 document.querySelectorAll('.kv').forEach(e=>e.addEventListener('input',rings));
 glue();setTimeout(rings,150);
+(()=>{const tabs=[...document.querySelectorAll('#tabbar a')],ids=['top','quick','systems','calendar','contact'];
+  const act=()=>{const y=scrollY+innerHeight*0.35;let cur='top';ids.forEach(id=>{const e=document.getElementById(id);if(e&&e.getBoundingClientRect().top+scrollY<=y)cur=id});
+    if(innerHeight+scrollY>=document.body.scrollHeight-4)cur='contact';tabs.forEach(a=>a.classList.toggle('on',a.dataset.t===cur))};
+  addEventListener('scroll',act,{passive:true});act()})();
 const DISB_API='https://script.google.com/macros/s/AKfycbym0Pxl8CZqO-LzMqkA_iB00ufufjk-fKi1quY4m2ykgEih88DmW78HFl3Dg7vB4uMo/exec?api=summary';
 let live=null;
 const TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
