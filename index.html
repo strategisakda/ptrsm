@@ -419,7 +419,10 @@ function applyContent(c){
   if(Array.isArray(c.systems)&&c.systems.length)systems=c.systems;
   renderTiles();render();
 }
-if(ONLINE)run('getContent').then(applyContent).catch(()=>{});
+const glue=()=>editEls.forEach(([k,el])=>{if(el.children.length)return;const t=el.textContent;if(/พัฒนา⁠?ชุมชน/.test(t))el.textContent=t.replace(/พัฒนา⁠?ชุมชน/g,'พัฒนา⁠ชุมชน')});
+glue();
+const _ac=applyContent;applyContent=function(c){_ac(c);glue()};
+if(ONLINE)run('getContent').then(c=>applyContent(c)).catch(()=>{});
 let ADMIN_PIN='',editing=false;
 const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)};
 function dlg(html){closeDlg();const o=document.createElement('div');o.className='ov';o.id='adm';o.innerHTML='<div class="dlg">'+html+'</div>';document.body.appendChild(o);return o}
