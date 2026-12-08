@@ -562,7 +562,7 @@ function applyContent(c){
   if(Array.isArray(c.systems)&&c.systems.length)systems=c.systems;
   renderTiles();render();
 }
-const GLUE_W=["พัฒนา|ชุมชน","การ|ทำงาน","ขั้น|ตอน","ประสิทธิ|ภาพ","ความ|ตั้งใจ","ความ|อบอุ่น","ทุก|คน","ทุก|ท่าน","พี่|น้อง"];const GLUE_RE=new RegExp(GLUE_W.map(w=>w.replace("|","")).join("|"),"g");const GLUE_MAP=Object.fromEntries(GLUE_W.map(w=>[w.replace("|",""),w.replace("|","\u2060")]));const glue=()=>editEls.forEach(([k,el])=>{if(el.children.length)return;const t=el.textContent.replace(/\u2060/g,"");const r=t.replace(GLUE_RE,w=>GLUE_MAP[w]);if(r!==el.textContent)el.textContent=r});
+const GLUE_W=["พัฒนา|ชุมชน","การ|ทำงาน","ขั้น|ตอน","ประสิทธิ|ภาพ","ความ|ตั้งใจ","ความ|อบอุ่น","ทุก|คน","ทุก|ท่าน","พี่|น้อง","ที่|จะ|ช่วย|ให้","ช่วย|ให้"];const GLUE_RE=new RegExp(GLUE_W.map(w=>w.replace(/\|/g,"")).join("|"),"g");const GLUE_MAP=Object.fromEntries(GLUE_W.map(w=>[w.replace(/\|/g,""),w.replace(/\|/g,"\u2060")]));const glue=()=>editEls.forEach(([k,el])=>{if(el.children.length)return;const t=el.textContent.replace(/\u2060/g,"");const r=t.replace(GLUE_RE,w=>GLUE_MAP[w]);if(r!==el.textContent)el.textContent=r});
 const rings=()=>document.querySelectorAll('.ring').forEach(r=>{const v=Math.max(0,Math.min(100,parseFloat(r.querySelector('.kv').textContent)||0));r.querySelector('.fg').setAttribute('stroke-dasharray',v+' 100')});
 document.querySelectorAll('.kv').forEach(e=>e.addEventListener('input',rings));
 glue();setTimeout(rings,150);
