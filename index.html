@@ -210,6 +210,19 @@ body.editing [data-ed]:focus{outline:2px solid #0fb58b;background:rgba(15,181,13
 @media(max-width:560px){.tiles{grid-template-columns:1fr}.list{grid-template-columns:1fr}footer{margin:70px 8px 8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 
+/* แถบหัวข้อหลักของแต่ละส่วน */
+.sh{position:relative;overflow:hidden;align-items:center;padding:22px 30px;border-radius:28px;color:#fff;background:linear-gradient(110deg,var(--h1,#0a1f5c),var(--h2,#2559e8));box-shadow:0 16px 36px color-mix(in srgb,var(--h2,#2559e8) 30%,transparent);margin-bottom:24px}
+.sh::before{content:"";position:absolute;right:-40px;top:-80px;width:230px;height:230px;border-radius:50%;background:rgba(255,255,255,.13);pointer-events:none}
+.sh::after{content:"";position:absolute;right:170px;bottom:-90px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+.sh>*{position:relative;z-index:1}
+.sh small{color:rgba(255,255,255,.78);margin-bottom:2px}
+.sh h2{color:#fff}
+.sh p{color:rgba(255,255,255,.88)}
+#quick .sh{--h1:#0a1f5c;--h2:#2f6bff}
+#systems .sh{--h1:#0b3a8a;--h2:#0fb58b}
+#calendar .sh{--h1:#c2620f;--h2:#f2a43a}
+#contact .sh{--h1:#4a32b8;--h2:#8f6df2}
+@media(max-width:700px){.sh{padding:16px 18px;border-radius:22px;margin-bottom:16px}.sh h2{font-size:22px}.sh::before{width:150px;height:150px;top:-60px}.sh::after{display:none}}
 .copy .dev{color:#d3ddf7;font-size:15px;font-weight:400;margin-bottom:6px;letter-spacing:.01em}
 .ch{grid-column:1/-1;position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;margin:26px 0 6px;padding:13px 20px 13px 14px;border-radius:20px;color:#fff;background:linear-gradient(100deg,var(--c),color-mix(in srgb,var(--c) 58%,#fff));box-shadow:0 12px 28px color-mix(in srgb,var(--c) 32%,transparent)}
 .ch:first-child{margin-top:0}
