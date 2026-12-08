@@ -74,7 +74,13 @@ section{padding:84px 0 0}
 .sh small{display:block;font-size:13.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:4px}
 .sh h2{font-size:clamp(28px,3.6vw,42px);line-height:1.2;color:var(--navy)}
 .sh p{color:var(--muted)}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.tiles{overflow:hidden;padding:22px 0 34px;margin:-22px 0 -34px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.track{display:flex;gap:18px;width:max-content;animation:mq var(--d,40s) linear infinite;will-change:transform}
+.tiles:hover .track,.tiles:focus-within .track,.tiles:active .track,body.editing .track{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(calc(-50% - 9px))}}
+.tile{flex:none;width:292px}
+@media(max-width:560px){.tile{width:250px}}
+@media(prefers-reduced-motion:reduce){.tiles{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.track{animation:none!important}.track [aria-hidden=true]{display:none}}
 .tile{position:relative;display:flex;flex-direction:column;gap:10px;padding:26px;border-radius:28px;background:var(--card);box-shadow:var(--sh);min-height:236px;transition:.3s cubic-bezier(.2,.8,.2,1);overflow:hidden}
 .tile:hover{transform:translateY(-8px);box-shadow:var(--sh2)}
 .tile .ic{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;font-size:27px;background:var(--bgc);color:var(--c)}
@@ -340,7 +346,14 @@ const bg={"#2559e8":"#e8f0ff","#0fa07a":"#e3f7f0","#e08a1e":"#fff1de","#7a4ee0":
 const safeUrl=u=>/^https?:\/\//i.test(u)?u:'#';
 ["งานตรวจราชการ","รายงานผลการเบิกจ่ายงบประมาณ","ปฏิทินปฏิบัติงาน","ประเด็นนันธ์ 5+1"].forEach(n=>{const s=systems.find(x=>x.t===n);if(s)s.q=1});
 function renderTiles(){
-  $('tiles').innerHTML=systems.filter(s=>s.q).slice(0,4).map(s=>`<a class="tile rv in" style="--c:${esc(s.c)};--bgc:${bg[s.c]||'#e8f0ff'}" href="${esc(safeUrl(s.u))}" target="_blank" rel="noopener"><div class="ic">${ico(s.i)}</div><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p><span class="go">เข้าใช้งาน ${ico('arrow')}</span></a>`).join('');
+  const items=systems.filter(s=>s.q);
+  const card=(s,hid)=>`<a class="tile" ${hid?'aria-hidden="true" tabindex="-1" ':''}style="--c:${esc(s.c)};--bgc:${bg[s.c]||'#e8f0ff'}" href="${esc(safeUrl(s.u))}" target="_blank" rel="noopener"><div class="ic">${ico(s.i)}</div><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p><span class="go">เข้าใช้งาน ${ico('arrow')}</span></a>`;
+  if(!items.length){$('tiles').innerHTML='';return}
+  const step=292+18,r=Math.max(1,Math.ceil(1500/(step*items.length)));
+  let half='';for(let k=0;k<r;k++)half+=items.map(s=>card(s,k>0)).join('');
+  const dup=items.map(s=>card(s,true));let rest='';for(let k=0;k<r;k++)rest+=dup.join('');
+  const w=step*items.length*r;
+  $('tiles').innerHTML=`<div class="track" style="--d:${Math.round(w/42)}s">${half}${rest}</div>`;
 }
 renderTiles();
 let cur="ทั้งหมด";
@@ -458,7 +471,7 @@ function editSystems(){
      <label>คำอธิบายสั้น</label><input data-f="d" value="${esc(s.d||'')}">
      <label>ลิงก์ (https://…)</label><input data-f="u" value="${esc(s.u||'')}">
      <div class="g3"><div><label>หมวด</label><input data-f="cat" list="catl" value="${esc(s.cat||'')}"></div><div><label>ไอคอน</label><select data-f="i">${opt(ICONS,s.i)}</select></div><div><label>สี</label><select data-f="c">${opt(COLORS,s.c)}</select></div></div>
-     <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-f="q" style="width:auto"${s.q?' checked':''}> แสดงเป็นการ์ดใหญ่ใน "ระบบที่ใช้บ่อย" (แสดงสูงสุด 4 รายการแรก)</label></div>`).join('');
+     <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-f="q" style="width:auto"${s.q?' checked':''}> แสดงเป็นการ์ดใหญ่ใน "ระบบที่ใช้บ่อย" (การ์ดจะไหลวนอัตโนมัติ)</label></div>`).join('');
   };
   dlg('<h3>แก้ไขรายการระบบ</h3><p class="hint">เพิ่ม ลบ เรียงลำดับ หรือแก้ชื่อ ลิงก์ และหมวดของระบบ แล้วกด "ตกลง" จากนั้นกด "บันทึกทั้งหมด"</p><datalist id="catl">'+cats.map(c=>`<option value="${esc(c)}">`).join('')+'</datalist><div id="sl"></div><div class="act"><button class="bt" id="sa">+ เพิ่มระบบ</button><button class="bt" id="sc">ยกเลิก</button><button class="bt pr" id="sk">ตกลง</button></div>');
   draw();
