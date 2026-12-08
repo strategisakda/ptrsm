@@ -210,6 +210,7 @@ body.editing [data-ed]:focus{outline:2px solid #0fb58b;background:rgba(15,181,13
 @media(max-width:560px){.tiles{grid-template-columns:1fr}.list{grid-template-columns:1fr}footer{margin:70px 8px 8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 
+.copy .dev{color:#d3ddf7;font-size:15px;font-weight:400;margin-bottom:6px;letter-spacing:.01em}
 .ch{grid-column:1/-1;position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;margin:26px 0 6px;padding:13px 20px 13px 14px;border-radius:20px;color:#fff;background:linear-gradient(100deg,var(--c),color-mix(in srgb,var(--c) 58%,#fff));box-shadow:0 12px 28px color-mix(in srgb,var(--c) 32%,transparent)}
 .ch:first-child{margin-top:0}
 .ch::before{content:"";position:absolute;right:-30px;top:-60px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.16)}
@@ -452,7 +453,7 @@ body.editing [data-ed]:focus{outline:2px solid #0fb58b;background:rgba(15,181,13
       <a href="https://m.me/cddphatthalung" target="_blank" rel="noopener">Messenger</a>
     </div>
   </div>
-  <div class="copy"><span class="cp">จัดทำโดย กลุ่มงานยุทธศาสตร์การพัฒนาชุมชน สำนักงานพัฒนาชุมชนจังหวัดพัทลุง</span> · <a href="#" id="admLink" style="opacity:.55">ผู้ดูแลระบบ</a></div>
+  <div class="copy"><div class="dev">พัฒนาระบบโดย นายศักดิ์ดา อินสวน · นักวิชาการพัฒนาชุมชนชำนาญการ</div><span class="cp">จัดทำโดย กลุ่มงานยุทธศาสตร์การพัฒนาชุมชน สำนักงานพัฒนาชุมชนจังหวัดพัทลุง</span> · <a href="#" id="admLink" style="opacity:.55">ผู้ดูแลระบบ</a></div>
 </footer>
 
 <script>
@@ -545,7 +546,7 @@ const run=(fn,...a)=>GAS?new Promise((res,rej)=>google.script.run.withSuccessHan
   !ONLINE?Promise.reject(new Error('ใช้ได้เมื่อเปิดผ่านเว็บ'))
   :(fn==='getContent'?fetch(API_BASE+'?api=content').then(r=>r.json())
    :fetch(API_BASE,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a})}).then(r=>r.json()));
-const TXT_SEL=['.brand b','.brand small','nav a','.tag span','.h1t','.hero .en','.hero .lead','.btn.p span','.btn.s','.chip span','.sh small','.sh h2','.sh p:not(#todayLbl)','.msg h3','.msg blockquote','.who b','.who span','.calw .cb b','.cg b','.cg span','.fb b','.fbd','.cp','.soc a','.kh','.kd','.kv','.kl'];
+const TXT_SEL=['.brand b','.brand small','nav a','.tag span','.h1t','.hero .en','.hero .lead','.btn.p span','.btn.s','.chip span','.sh small','.sh h2','.sh p:not(#todayLbl)','.msg h3','.msg blockquote','.who b','.who span','.calw .cb b','.cg b','.cg span','.fb b','.fbd','.cp','.soc a','.kh','.kd','.kv','.kl','.dev'];
 const HREF_SEL=['nav a','.btn.p','.btn.s','.calw .cb a','.cg a','.soc a'];
 const ICONS={chart:'กราฟ/รายงาน',search:'ค้นหา/ตรวจ',cal:'ปฏิทิน',wallet:'งบประมาณ',check:'ประเมิน',target:'เป้าหมาย',spark:'ดาว/AI',file:'เอกสาร',bot:'หุ่นยนต์ AI',book:'หนังสือ/คู่มือ',build:'อาคาร',women:'กลุ่มคน',globe:'เว็บไซต์',chat:'แชท'};
 const COLORS={'#2559e8':'น้ำเงิน','#0fa07a':'เขียว','#e08a1e':'ส้ม','#7a4ee0':'ม่วง','#d43d73':'ชมพู','#0ea5c6':'ฟ้า'};
