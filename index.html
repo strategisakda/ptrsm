@@ -372,8 +372,15 @@ const CAL_API="https://script.google.com/macros/s/AKfycbxVs4pUQE_jg2KAftHhRoJQRT
  fetch(CAL_API).then(r=>r.json()).then(j=>{
   const all=Array.isArray(j)?j:(j.activities||[]);
   const l=all.filter(a=>a.startDate<=iso&&(a.endDate||a.startDate)>=iso&&a.status!=='เลื่อน/ยกเลิก').sort((a,b)=>(a.startTime||'').localeCompare(b.startTime||''));
-  if(!l.length)return msg('วันนี้ไม่มีกิจกรรมที่บันทึกไว้');
-  $('todayBody').innerHTML=l.map(a=>`<tr><td style="white-space:nowrap">${a.startTime?esc(a.startTime)+(a.endTime?'–'+esc(a.endTime):'')+' น.':'ตลอดวัน'}</td><td><b>${esc(a.title)}</b><div style="font-size:14px;color:var(--muted)">${esc(a.type||'')}</div></td><td>${esc(a.location||'-')}</td><td>${esc(a.owner||'-')}</td><td><span class="st">${esc(a.status||'-')}</span></td></tr>`).join('');
+  const AB=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const fd=s=>{const p=String(s).split('-');return p.length===3?(+p[2])+' '+AB[+p[1]-1]:s};
+  const rng=a=>a.endDate&&a.endDate!==a.startDate?fd(a.startDate)+' – '+fd(a.endDate):fd(a.startDate);
+  const tm=a=>a.startTime?esc(a.startTime)+(a.endTime?'–'+esc(a.endTime):'')+' น.':'ตลอดวัน';
+  const row=(a,first)=>`<tr><td style="white-space:nowrap">${first}</td><td><b>${esc(a.title)}</b><div style="font-size:14px;color:var(--muted)">${esc(a.type||'')}</div></td><td>${esc(a.location||'-')}</td><td>${esc(a.owner||'-')}</td><td><span class="st">${esc(a.status||'-')}</span></td></tr>`;
+  const up=all.filter(a=>a.startDate>iso&&a.status!=='เลื่อน/ยกเลิก').sort((a,b)=>(a.startDate+(a.startTime||'')).localeCompare(b.startDate+(b.startTime||''))).slice(0,6);
+  let h=l.length?l.map(a=>row(a,tm(a))).join(''):'<tr><td colspan="5" class="tm">วันนี้ไม่มีกิจกรรมที่บันทึกไว้</td></tr>';
+  if(up.length)h+='<tr><td colspan="5" style="background:#f3f6fd;font-weight:500;color:var(--navy);padding:12px 22px">กิจกรรมที่กำลังจะมาถึง</td></tr>'+up.map(a=>row(a,'<b>'+rng(a)+'</b><div style="font-size:14px;color:var(--muted)">'+tm(a)+'</div>')).join('');
+  $('todayBody').innerHTML=h;
  }).catch(()=>msg('โหลดข้อมูลไม่สำเร็จ'));
 })();
 /* ===== โหมดแก้ไขเนื้อหา (ผู้ดูแล) ===== */
