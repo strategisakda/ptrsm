@@ -210,14 +210,17 @@ body.editing [data-ed]:focus{outline:2px solid #0fb58b;background:rgba(15,181,13
 @media(max-width:560px){.tiles{grid-template-columns:1fr}.list{grid-template-columns:1fr}footer{margin:70px 8px 8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 
-.ch{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:14px 2px 2px}
+.ch{grid-column:1/-1;position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;margin:26px 0 6px;padding:13px 20px 13px 14px;border-radius:20px;color:#fff;background:linear-gradient(100deg,var(--c),color-mix(in srgb,var(--c) 58%,#fff));box-shadow:0 12px 28px color-mix(in srgb,var(--c) 32%,transparent)}
 .ch:first-child{margin-top:0}
-.ch i{width:5px;height:22px;border-radius:4px;background:var(--c)}
-.ch b{font:500 19px var(--fd);color:var(--navy)}
-.ch span{margin-left:auto;font-size:13.5px;color:var(--muted);background:#e8edf8;padding:2px 12px;border-radius:999px}
+.ch::before{content:"";position:absolute;right:-30px;top:-60px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.16)}
+.ch::after{content:"";position:absolute;right:90px;bottom:-70px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.10)}
+.ch .ci{position:relative;z-index:1;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.ch b{position:relative;z-index:1;font:700 21px var(--fd);letter-spacing:-.01em}
+.ch span{position:relative;z-index:1;margin-left:auto;font-size:14px;color:#fff;background:rgba(255,255,255,.22);padding:4px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35)}
+.list.grp .row .cat{display:none}
 .seg button em{font-style:normal;font-size:12.5px;margin-left:7px;padding:1px 8px;border-radius:999px;background:rgba(10,31,92,.08)}
 .seg button.on em{background:rgba(10,31,92,.1)}
-@media(max-width:700px){.seg button.on em{background:rgba(255,255,255,.22)}.ch{margin-top:10px}.ch b{font-size:17px}}
+@media(max-width:700px){.seg button.on em{background:rgba(255,255,255,.22)}.ch{margin-top:18px;border-radius:18px;padding:11px 14px 11px 11px}.ch:first-child{margin-top:0}.ch b{font-size:17.5px}.ch .ci{width:36px;height:36px;font-size:19px}.ch span{padding:3px 11px;font-size:13px}}
 
 /* ===== hero: ยกระดับ ===== */
 .panel{background:
@@ -487,6 +490,7 @@ function renderTiles(){
 renderTiles();
 let cur="ทั้งหมด";
 const CAT_ORDER=["ติดตามและรายงาน","งบประมาณและการเงิน","บริหารงานทั่วไป","ความรู้และ AI"];
+const CAT_STYLE={"ติดตามและรายงาน":{c:"#2559e8",i:"chart"},"งบประมาณและการเงิน":{c:"#0fa07a",i:"wallet"},"บริหารงานทั่วไป":{c:"#e08a1e",i:"build"},"ความรู้และ AI":{c:"#0ea5c6",i:"book"}};
 const catRank=c=>{const i=CAT_ORDER.indexOf(c);return i<0?99:i};
 function render(){
   const names=[...new Set(systems.map(s=>s.cat))].sort((a,b)=>catRank(a)-catRank(b));
@@ -496,8 +500,9 @@ function render(){
   const l=systems.filter(s=>(cur==="ทั้งหมด"||s.cat===cur)&&(!k||(s.t+s.d+s.cat).toLowerCase().includes(k)));
   const row=s=>`<a class="row" style="--c:${esc(s.c)}" href="${esc(safeUrl(s.u))}" target="_blank" rel="noopener"><div class="ic">${ico(s.i)}</div><div class="tx"><span class="cat">${esc(s.cat)}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></div><span class="ar">${ico('arrow')}</span></a>`;
   if(cur==="ทั้งหมด"&&!k){
-    $('list').innerHTML=names.map(c=>{const g=l.filter(s=>s.cat===c);return g.length?`<div class="ch" style="--c:${esc(g[0].c)}"><i></i><b>${esc(c)}</b><span>${g.length} ระบบ</span></div>`+g.map(row).join(''):''}).join('');
-  }else $('list').innerHTML=l.map(row).join('');
+    $('list').classList.add('grp');
+    $('list').innerHTML=names.map(c=>{const g=l.filter(s=>s.cat===c);if(!g.length)return'';const st=CAT_STYLE[c]||{c:g[0].c,i:g[0].i};return `<div class="ch" style="--c:${esc(st.c)}"><div class="ci">${ico(st.i)}</div><b>${esc(c)}</b><span>${g.length} ระบบ</span></div>`+g.map(row).join('')}).join('');
+  }else{$('list').classList.remove('grp');$('list').innerHTML=l.map(row).join('')}
   $('empty').style.display=l.length?'none':'block';
   const cnt=c=>c==="ทั้งหมด"?systems.length:systems.filter(s=>s.cat===c).length;
   $('seg').innerHTML=cats.map(c=>`<button class="${c===cur?'on':''}" data-c="${esc(c)}">${esc(c)}<em>${cnt(c)}</em></button>`).join('');
