@@ -448,7 +448,7 @@ function setLive(){
   const kv=document.querySelectorAll('.kv');if(kv.length<2)return;
   kv[0].textContent=live.payRate.toFixed(2)+'%';kv[1].textContent=live.spendRate.toFixed(2)+'%';
   const m=/^(\d{4})-(\d\d)-(\d\d) (\d\d:\d\d)/.exec(live.updated||''),kd=document.querySelector('.kd');
-  if(kd&&m)kd.textContent='ข้อมูล ณ '+(+m[3])+' '+TH[+m[2]-1]+' '+(+m[1]+543)+' เวลา '+m[4]+' น.'+(live.round?' · '+live.round:'');
+  if(kd&&m)kd.textContent='ข้อมูล ณ '+(+m[3])+' '+TH[+m[2]-1]+' '+(+m[1]+543)+' เวลา '+m[4]+' น.';
   rings();
 }
 fetch(DISB_API).then(r=>r.json()).then(d=>{if(d&&typeof d.payRate==='number'&&typeof d.spendRate==='number'){live=d;setLive()}}).catch(()=>{});
