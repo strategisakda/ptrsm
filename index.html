@@ -210,6 +210,15 @@ body.editing [data-ed]:focus{outline:2px solid #0fb58b;background:rgba(15,181,13
 @media(max-width:560px){.tiles{grid-template-columns:1fr}.list{grid-template-columns:1fr}footer{margin:70px 8px 8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 
+.ch{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:14px 2px 2px}
+.ch:first-child{margin-top:0}
+.ch i{width:5px;height:22px;border-radius:4px;background:var(--c)}
+.ch b{font:500 19px var(--fd);color:var(--navy)}
+.ch span{margin-left:auto;font-size:13.5px;color:var(--muted);background:#e8edf8;padding:2px 12px;border-radius:999px}
+.seg button em{font-style:normal;font-size:12.5px;margin-left:7px;padding:1px 8px;border-radius:999px;background:rgba(10,31,92,.08)}
+.seg button.on em{background:rgba(10,31,92,.1)}
+@media(max-width:700px){.seg button.on em{background:rgba(255,255,255,.22)}.ch{margin-top:10px}.ch b{font-size:17px}}
+
 /* ===== hero: ยกระดับ ===== */
 .panel{background:
   radial-gradient(640px 420px at 92% 18%,rgba(37,89,232,.26),transparent 62%),
@@ -477,14 +486,21 @@ function renderTiles(){
 }
 renderTiles();
 let cur="ทั้งหมด";
+const CAT_ORDER=["ติดตามและรายงาน","งบประมาณและการเงิน","บริหารงานทั่วไป","ความรู้และ AI"];
+const catRank=c=>{const i=CAT_ORDER.indexOf(c);return i<0?99:i};
 function render(){
-  const cats=["ทั้งหมด",...new Set(systems.map(s=>s.cat))];
+  const names=[...new Set(systems.map(s=>s.cat))].sort((a,b)=>catRank(a)-catRank(b));
+  const cats=["ทั้งหมด",...names];
   if(!cats.includes(cur))cur="ทั้งหมด";
   const k=$('q').value.trim().toLowerCase();
   const l=systems.filter(s=>(cur==="ทั้งหมด"||s.cat===cur)&&(!k||(s.t+s.d+s.cat).toLowerCase().includes(k)));
-  $('list').innerHTML=l.map(s=>`<a class="row" style="--c:${esc(s.c)}" href="${esc(safeUrl(s.u))}" target="_blank" rel="noopener"><div class="ic">${ico(s.i)}</div><div class="tx"><span class="cat">${esc(s.cat)}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></div><span class="ar">${ico('arrow')}</span></a>`).join('');
+  const row=s=>`<a class="row" style="--c:${esc(s.c)}" href="${esc(safeUrl(s.u))}" target="_blank" rel="noopener"><div class="ic">${ico(s.i)}</div><div class="tx"><span class="cat">${esc(s.cat)}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></div><span class="ar">${ico('arrow')}</span></a>`;
+  if(cur==="ทั้งหมด"&&!k){
+    $('list').innerHTML=names.map(c=>{const g=l.filter(s=>s.cat===c);return g.length?`<div class="ch" style="--c:${esc(g[0].c)}"><i></i><b>${esc(c)}</b><span>${g.length} ระบบ</span></div>`+g.map(row).join(''):''}).join('');
+  }else $('list').innerHTML=l.map(row).join('');
   $('empty').style.display=l.length?'none':'block';
-  $('seg').innerHTML=cats.map(c=>`<button class="${c===cur?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  const cnt=c=>c==="ทั้งหมด"?systems.length:systems.filter(s=>s.cat===c).length;
+  $('seg').innerHTML=cats.map(c=>`<button class="${c===cur?'on':''}" data-c="${esc(c)}">${esc(c)}<em>${cnt(c)}</em></button>`).join('');
 }
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=b.dataset.c;render()}});
 $('q').addEventListener('input',render);
