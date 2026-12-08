@@ -48,7 +48,9 @@ nav a.cta:hover{background:var(--blue)}
 .panel .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center;padding:72px 64px 64px}
 .tag{display:inline-flex;align-items:center;gap:10px;font-size:14.5px;color:var(--blue);background:#fff;padding:7px 16px;border-radius:999px;border:1px solid #d9e4fb;margin-bottom:24px}
 .tag i{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(15,181,139,.2)}
-.hero h1{font-size:clamp(38px,5.4vw,70px);line-height:1.13;font-weight:500;letter-spacing:-.025em;color:var(--navy)}
+.hero h1 .h1t{white-space:nowrap}
+@media(max-width:900px){.hero h1{font-size:clamp(28px,8.2vw,64px)!important}}
+.hero h1{font-size:clamp(30px,4.3vw,64px);line-height:1.13;font-weight:500;letter-spacing:-.025em;color:var(--navy)}
 .hero h1 em{font-style:normal;background:linear-gradient(95deg,var(--blue),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .en{margin-top:16px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
 .hero .lead{margin:24px 0 32px;font-size:19px;color:var(--ink2);max-width:500px}
