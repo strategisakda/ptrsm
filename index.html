@@ -321,6 +321,13 @@ body.editing [data-ed]:focus{outline:2px solid #0fb58b;background:rgba(15,181,13
   .tabbar svg{font-size:22px}
   .tabbar a.on{background:var(--navy);color:#fff}
 }
+/* ===== ป็อปอัปประชาสัมพันธ์ ===== */
+.pop{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,16,40,.72)}
+.pop .box{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:min(720px,100%)}
+.pop img{display:block;max-width:100%;max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px);width:auto;height:auto;border-radius:18px;background:#fff;box-shadow:var(--sh2)}
+.pop .x{position:absolute;top:8px;right:8px;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:var(--navy);font-size:26px;line-height:1;cursor:pointer;box-shadow:var(--sh2)}
+.pop label{display:flex;gap:8px;align-items:center;color:#fff;font-size:15px;cursor:pointer}
+body.popped{overflow:hidden}
 </style>
 </head>
 <body>
@@ -592,7 +599,58 @@ fetch(DISB_API).then(r=>r.json()).then(d=>{if(d&&typeof d.payRate==='number'&&ty
 const stats=()=>{const a=$('stSys'),b=$('stCat');if(a)a.textContent=systems.length;if(b)b.textContent=new Set(systems.map(s=>s.cat)).size};
 stats();
 const _ac=applyContent;applyContent=function(c){_ac(c);glue();setLive();rings();stats()};
-if(ONLINE)run('getContent').then(c=>applyContent(c)).catch(()=>{});
+/* ===== ป็อปอัปประชาสัมพันธ์ (เก็บค่ารวมกับเนื้อหาที่แก้ไข ไม่ต้องแก้ Apps Script) ===== */
+const POP={on:false,img:'',link:''};
+const POP_KEY='ptrsm_popup_hide';
+const today=()=>new Date().toDateString();
+const imgUrl=u=>{const m=/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]{20,})/.exec(u);return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1600':u};
+function readPopup(c){
+  if(!c)return;
+  POP.on=!!(c.texts&&c.texts['popup|on']==='1');
+  POP.img=(c.hrefs&&c.hrefs['popup|img'])||'';
+  POP.link=(c.hrefs&&c.hrefs['popup|link'])||'';
+}
+function closePopup(){
+  const o=$('pop');if(!o)return;
+  if($('pop-hide').checked){try{localStorage.setItem(POP_KEY,today()+'|'+POP.img)}catch(e){}}
+  o.remove();document.body.classList.remove('popped');
+}
+function showPopup(force){
+  if(!POP.img||$('pop')||(!force&&(!POP.on||editing)))return;
+  try{if(!force&&localStorage.getItem(POP_KEY)===today()+'|'+POP.img)return}catch(e){}
+  const im=new Image();
+  im.alt='ประชาสัมพันธ์';
+  im.onerror=()=>{if(force)toast('เปิดรูปไม่ได้ ตรวจสอบลิงก์ และตั้งการแชร์เป็น "ทุกคนที่มีลิงก์"')};
+  im.onload=()=>{
+    if($('pop')||(!force&&editing))return;
+    const o=document.createElement('div');o.className='pop';o.id='pop';
+    o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','ประชาสัมพันธ์');
+    o.innerHTML='<div class="box"><button class="x" type="button" aria-label="ปิด">&times;</button><label><input type="checkbox" id="pop-hide">ไม่ต้องแสดงอีกในวันนี้</label></div>';
+    const box=o.firstChild;let pic=im;
+    if(/^https?:\/\//i.test(POP.link)){pic=document.createElement('a');pic.href=POP.link;pic.target='_blank';pic.rel='noopener';pic.appendChild(im)}
+    box.insertBefore(pic,box.lastChild);
+    o.addEventListener('click',e=>{if(e.target===o||e.target===box||e.target.closest('.x'))closePopup()});
+    document.body.appendChild(o);document.body.classList.add('popped');
+    o.querySelector('.x').focus({preventScroll:true});
+  };
+  im.src=imgUrl(POP.img);
+}
+addEventListener('keydown',e=>{if(e.key==='Escape')closePopup()});
+function editPopup(){
+  dlg('<h3>ป็อปอัปประชาสัมพันธ์</h3><p class="hint">ใส่ลิงก์รูป เช่น ลิงก์รูปใน Google Drive (ตั้งการแชร์เป็น "ทุกคนที่มีลิงก์")</p>'
+    +'<label>ลิงก์รูปภาพ (https://…)</label><input id="pp-img" value="'+esc(POP.img)+'">'
+    +'<label>ลิงก์เมื่อกดที่รูป (ไม่บังคับ)</label><input id="pp-link" value="'+esc(POP.link)+'">'
+    +'<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="pp-on" style="width:auto"'+(POP.on?' checked':'')+'> เปิดใช้ป็อปอัป</label>'
+    +'<p><button class="bt" id="pp-view">ดูตัวอย่าง</button> <button class="bt pr" id="pp-ok">ตกลง</button> <button class="bt" id="pp-x">ยกเลิก</button></p>');
+  const read=()=>{
+    const img=$('pp-img').value.trim(),link=$('pp-link').value.trim(),on=$('pp-on').checked;
+    if((on&&!img)||(img&&!/^https?:\/\//i.test(img))||(link&&!/^https?:\/\//i.test(link))){toast('ลิงก์ต้องขึ้นต้นด้วย https://');return false}
+    Object.assign(POP,{on,img,link});return true;
+  };
+  $('pp-x').onclick=closeDlg;
+  $('pp-view').onclick=()=>{const keep=Object.assign({},POP);if(read()){showPopup(true);Object.assign(POP,keep)}};
+  $('pp-ok').onclick=()=>{if(read()){closeDlg();toast('ตั้งค่าป็อปอัปแล้ว กด "บันทึกทั้งหมด" เพื่อยืนยัน')}};
+}
 let ADMIN_PIN='',editing=false;
 const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)};
 function dlg(html){closeDlg();const o=document.createElement('div');o.className='ov';o.id='adm';o.innerHTML='<div class="dlg">'+html+'</div>';document.body.appendChild(o);return o}
@@ -612,9 +670,9 @@ function startEdit(){
   editing=true;document.body.classList.add('editing');setEditable(true);
   document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));
   const tb=document.createElement('div');tb.className='tb';tb.id='tb';
-  tb.innerHTML='<button class="bt pr" id="b-save">บันทึกทั้งหมด</button><button class="bt" id="b-sys">แก้ไขรายการระบบ</button><button class="bt" id="b-lnk">แก้ไขลิงก์ปุ่ม</button><button class="bt" id="b-exit">ออก</button>';
+  tb.innerHTML='<button class="bt pr" id="b-save">บันทึกทั้งหมด</button><button class="bt" id="b-pop">ป็อปอัปประชาสัมพันธ์</button><button class="bt" id="b-sys">แก้ไขรายการระบบ</button><button class="bt" id="b-lnk">แก้ไขลิงก์ปุ่ม</button><button class="bt" id="b-exit">ออก</button>';
   document.body.appendChild(tb);
-  $('b-save').onclick=saveAll;$('b-sys').onclick=editSystems;$('b-lnk').onclick=editLinks;$('b-exit').onclick=()=>{if(confirm('ออกจากโหมดแก้ไข? ข้อความที่ยังไม่ได้บันทึกจะหายไป')){location.reload()}};
+  $('b-save').onclick=saveAll;$('b-pop').onclick=editPopup;$('b-sys').onclick=editSystems;$('b-lnk').onclick=editLinks;$('b-exit').onclick=()=>{if(confirm('ออกจากโหมดแก้ไข? ข้อความที่ยังไม่ได้บันทึกจะหายไป')){location.reload()}};
   toast('เข้าสู่โหมดแก้ไข: คลิกข้อความที่มีกรอบเส้นประเพื่อพิมพ์แก้ได้เลย');
 }
 document.addEventListener('click',e=>{if(editing&&e.target.closest('a')&&!e.target.closest('.ov,.tb'))e.preventDefault()},true);
@@ -622,6 +680,9 @@ function collect(){
   const texts={},hrefs={};
   editEls.forEach(([k,el])=>{const v=el.textContent.trim();if(v&&v!==el.dataset.def.trim())texts[k]=v});
   hrefEls.forEach(([k,el])=>{const v=(el.getAttribute('href')||'').trim();if(v!==el.dataset.hdef)hrefs[k]=v});
+  if(POP.on)texts['popup|on']='1';
+  if(POP.img)hrefs['popup|img']=POP.img;
+  if(POP.link)hrefs['popup|link']=POP.link;
   return {texts,hrefs,systems};
 }
 function saveAll(){
@@ -660,6 +721,7 @@ function editSystems(){
     draft.forEach(s=>{s.t=s.t.trim();s.d=(s.d||'').trim();s.u=s.u.trim();s.cat=(s.cat||'').trim()||'อื่น ๆ'});
     systems=draft;closeDlg();renderTiles();render();toast('ปรับรายการระบบแล้ว กด "บันทึกทั้งหมด" เพื่อยืนยัน')};
 }
+if(ONLINE)run('getContent').then(c=>{applyContent(c);readPopup(c);showPopup()}).catch(()=>{});
 $('burger').onclick=()=>$('nav').classList.toggle('open');
 $('nav').addEventListener('click',()=>$('nav').classList.remove('open'));
 </script>
